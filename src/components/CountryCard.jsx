@@ -14,14 +14,14 @@ const CountryCard = ({ country }) => {
       <div className={"info-container " + theme}>
         <p className="country-name">{country.name.common}</p>
         <p>
-          Population: <span> {country.population}</span>
+          Population: <span> {country.population?.toLocaleString("en-US") ?? "N/A"}</span>
         </p>
         <p>
           Region: <span> {country.region}</span>
         </p>
         <p>
           Capital:
-          <span> {country.capital ? country.capital[0] : "Not Available"}</span>
+          <span> {country.capital?.[0] ?? "Not Available"}</span>
         </p>
       </div>
     </Link>

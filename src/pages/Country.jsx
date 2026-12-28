@@ -1,10 +1,8 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { queryClient } from "../App";
 import { useContext } from "react";
 import { ThemeContext } from "../context/AppContext";
 import { fetchData } from "../helpers/fetchData";
-import { useEffect, useState } from "react";
 import Loader from "../components/Loader";
 
 import "../styles/country.scss";
@@ -12,83 +10,33 @@ import "../styles/country.scss";
 const Country = () => {
   const navigate = useNavigate();
   const { code } = useParams();
-  const [nativeName, setNativeName] = useState("");
-  const [currency, setCurrency] = useState("");
-  const [language, setLanguage] = useState("");
-  const [allCountries, setAllCountries] = useState(null);
-  const [borderCountries, setBorderCountries] = useState(null);
   const { theme } = useContext(ThemeContext);
 
-  const { isLoading, error, data, refetch } = useQuery({
-    queryKey: ["country"],
+  const { isLoading, isError, data } = useQuery({
+    queryKey: ["country", code],
     queryFn: () => fetchData(code),
   });
+  const { data: allCountries } = useQuery({
+    queryKey: ["allCountries"],
+    queryFn: () => fetchData(),
+  });
 
-  const reload = () => {
-    queryClient.invalidateQueries({ queryKey: ["country"] });
-  };
-
-  const handleNativeName = () => {
-    if (data && data[0].name.nativeName) {
-      const name = Object.entries(data[0].name.nativeName);
-      setNativeName(name[0][1].common);
-    }
-  };
-
-  const handleCurrency = () => {
-    if (data && data[0].currencies) {
-      const currency = Object.entries(data[0].currencies);
-      setCurrency(currency[0][1].name);
-    }
-  };
-
-  const handleLanguage = () => {
-    if (data && data[0].languages) {
-      const languageArray = Object.values(data[0].languages);
-      setLanguage(languageArray);
-    }
-  };
-
-  const getCachedData = async () => {
-    const cachedData = await queryClient.ensureQueryData({
-      queryKey: ["allCountries"],
-      queryFn: () => fetchData(),
-    });
-    setAllCountries(cachedData);
-  };
-
-  const handleBorderCountries = () => {
-    if (allCountries && data) {
-      const findByCCA3 = (cca3) => {
-        return allCountries.find((country) => country.cca3 === cca3);
-      };
-      const borders = data[0].borders?.map((cca3, index) => {
-        const country = findByCCA3(cca3);
-        return (
-          <Link key={index} to={`/country/${cca3}`} onClick={refetch}>
-            {country.name.common}
-          </Link>
-        );
-      });
-      setBorderCountries(borders);
-    }
-  };
-
-  useEffect(() => {
-    if (data) {
-      handleNativeName();
-      handleCurrency();
-      handleLanguage();
-    }
-    getCachedData();
-    handleBorderCountries();
-    reload();
-  }, [data, allCountries]);
+  const country = data?.[0];
+  const nativeName = Object.values(country?.name.nativeName ?? {})[0]?.common;
+  const currency = Object.values(country?.currencies ?? {})[0]?.name;
+  const language = Object.values(country?.languages ?? {}).join(", ");
+  const borderCountries = country?.borders?.map((cca3) => (
+    <Link key={cca3} to={`/country/${cca3}`}>
+      {allCountries?.find((c) => c.cca3 === cca3)?.name.common ?? cca3}
+    </Link>
+  ));
 
   return (
     <div className={"country-page " + theme}>
       {isLoading && <Loader />}
-      {!isLoading && data && (
+      {isError && <p>Could not load country data. Please try again later.</p>}
+      {data && !country && <p>Country not found.</p>}
+      {country && (
         <div className={"country-wrapper " + theme}>
           <button className={"back-btn " + theme} onClick={() => navigate(-1)}>
             <svg
@@ -108,10 +56,10 @@ const Country = () => {
           </button>
           <div className="country-info-wrapper">
             <div className="image-container">
-              <img src={data[0].flags.svg} alt={data[0].flags.alt} />
+              <img src={country.flags.svg} alt={country.flags.alt} />
             </div>
             <div className="text-container">
-              <h1>{data[0].name.common}</h1>
+              <h1>{country.name.common}</h1>
               <div className="small-text-container">
                 <div className="left-text">
                   <p>
@@ -120,34 +68,34 @@ const Country = () => {
                   <p>
                     Population:{" "}
                     <span>
-                      {data[0].population.toLocaleString("en-US") || "N/A"}
+                      {country.population?.toLocaleString("en-US") || "N/A"}
                     </span>
                   </p>
                   <p>
-                    Region: <span>{data[0].region || "N/A"}</span>
+                    Region: <span>{country.region || "N/A"}</span>
                   </p>
                   <p>
-                    Sub Region: <span>{data[0].subregion || "N/A"}</span>
+                    Sub Region: <span>{country.subregion || "N/A"}</span>
                   </p>
                   <p>
-                    Capital: <span>{data[0].capital?.[0] || "N/A"}</span>
+                    Capital: <span>{country.capital?.[0] || "N/A"}</span>
                   </p>
                 </div>
                 <div className="right-text">
                   <p>
-                    Top Level Domain: <span>{data[0].tld?.[0] || "N/A"}</span>
+                    Top Level Domain: <span>{country.tld?.[0] || "N/A"}</span>
                   </p>
                   <p>
                     Currencies: <span>{currency || "N/A"}</span>
                   </p>
                   <p>
                     Languages:{" "}
-                    <span>{language ? language.join(", ") : "N/A"}</span>
+                    <span>{language || "N/A"}</span>
                   </p>
                   <div className="border-container">
                     <p>Border Countries:</p>
                     <div className={"border-countries " + theme}>
-                      {borderCountries || "N/A"}
+                      {borderCountries?.length ? borderCountries : "N/A"}
                     </div>
                   </div>
                 </div>

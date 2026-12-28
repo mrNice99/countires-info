@@ -10,7 +10,7 @@ import Loader from "../components/Loader";
 import "../styles/home.scss";
 
 const Home = () => {
-  const { isLoading, error, data } = useQuery({
+  const { isLoading, isError, data } = useQuery({
     queryKey: ["allCountries"],
     queryFn: () => fetchData(),
   });
@@ -32,6 +32,7 @@ const Home = () => {
       </div>
       <div className={"country-container " + theme}>
         {isLoading && <Loader />}
+        {isError && <p>Could not load countries. Please try again later.</p>}
         {data &&
           data
             .filter((country) => {

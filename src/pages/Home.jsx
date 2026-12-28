@@ -1,76 +1,149 @@
+import { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchData } from "../helpers/fetchData";
-import { useState } from "react";
-import { useContext } from "react";
-import { ThemeContext } from "../context/AppContext";
-import SearchFilter from "../components/SearchFilter";
-import SelectFilter from "../components/SelectFilter";
 import CountryCard from "../components/CountryCard";
+import Icon from "../components/Icon";
 import Loader from "../components/Loader";
-import "../styles/home.scss";
+
+const regions = [
+  "Africa",
+  "Americas",
+  "Asia",
+  "Europe",
+  "Oceania",
+  "Antarctic",
+];
+
+const sorters = {
+  name: (a, b) => a.name.common.localeCompare(b.name.common, "en"),
+  most: (a, b) => (b.population ?? -1) - (a.population ?? -1),
+  least: (a, b) => (a.population ?? Infinity) - (b.population ?? Infinity),
+};
+
+// Lets "aland" find "Åland" and "reunion" find "Réunion".
+const normalize = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
 
 const Home = () => {
+  // Filters live in the URL, so they survive going to a country and back.
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const region = params.get("region") ?? "";
+  const sort = sorters[params.get("sort")] ? params.get("sort") : "name";
+
   const { isLoading, isError, data } = useQuery({
     queryKey: ["allCountries"],
     queryFn: () => fetchData(),
   });
 
-  const [visibleCards, setVisibleCards] = useState(12);
-  const [searchWord, setSearchWord] = useState("");
-  const [selectRegion, setSelectRegion] = useState("");
-  const { theme } = useContext(ThemeContext);
+  useEffect(() => {
+    document.title = "Where in the world?";
+  }, []);
 
-  const handleLoadMore = () => {
-    setVisibleCards((prevState) => prevState + 12);
-  };
+  const setParam = (key, value) =>
+    setParams(
+      (prev) => {
+        if (value) prev.set(key, value);
+        else prev.delete(key);
+        return prev;
+      },
+      { replace: true }
+    );
+
+  const word = normalize(search.trim());
+  const countries = data
+    ?.filter(
+      (country) =>
+        (!region || country.region === region) &&
+        [country.name.common, country.name.official, ...country.capital].some(
+          (text) => normalize(text).includes(word)
+        )
+    )
+    .sort(sorters[sort]);
 
   return (
-    <section className={"home-container " + theme}>
-      <div className="filter-container">
-        <SearchFilter setSearchWord={setSearchWord} />
-        <SelectFilter setSelectRegion={setSelectRegion} />
-      </div>
-      <div className={"country-container " + theme}>
-        {isLoading && <Loader />}
-        {isError && <p>Could not load countries. Please try again later.</p>}
-        {data &&
-          data
-            .filter((country) => {
-              if (searchWord === "") {
-                return country;
-              } else if (
-                country.name.common
-                  .toLowerCase()
-                  .includes(searchWord.toLowerCase())
-              ) {
-                return country;
-              }
-            })
-            .filter((country) => {
-              if (selectRegion == "") {
-                return country;
-              } else if (
-                country.region
-                  .toLowerCase()
-                  .includes(selectRegion.toLowerCase())
-              ) {
-                return country;
-              }
-            })
-            .slice(0, visibleCards)
-            .map((country) => (
-              <CountryCard country={country} key={country.cca2} />
+    <div className="wrap">
+      <section className="finder">
+        <h1>Find a country</h1>
+        <label className="search">
+          <Icon name="search" />
+          <input
+            type="search"
+            placeholder="Country or capital"
+            aria-label="Search by country or capital"
+            value={search}
+            onChange={(e) => setParam("q", e.target.value)}
+          />
+        </label>
+        <div className="controls">
+          <div className="regions" role="group" aria-label="Filter by region">
+            <button aria-pressed={!region} onClick={() => setParam("region")}>
+              All
+            </button>
+            {regions.map((name) => (
+              <button
+                key={name}
+                data-region={name}
+                aria-pressed={region === name}
+                onClick={() => setParam("region", name)}
+              >
+                {name}
+              </button>
             ))}
-      </div>
-      {data && visibleCards <= data.length && (
-        <button
-          onClick={handleLoadMore}
-          className={"load-more-button " + theme}
-        >
-          Load More
-        </button>
+          </div>
+          <label className="sort">
+            Sort by
+            <select
+              value={sort}
+              onChange={(e) => setParam("sort", e.target.value)}
+            >
+              <option value="name">Name</option>
+              <option value="most">Most people</option>
+              <option value="least">Fewest people</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      {isLoading && <Loader />}
+      {isError && (
+        <div className="message">
+          <h2>The country list did not load</h2>
+          <p>Check your connection, then reload the page.</p>
+          <button onClick={() => window.location.reload()}>Reload</button>
+        </div>
       )}
-    </section>
+      {countries?.length === 0 && (
+        <div className="message">
+          <h2>No matches</h2>
+          <p>Try a different spelling, or search all regions.</p>
+          <button onClick={() => setParams({}, { replace: true })}>
+            Clear search and filters
+          </button>
+        </div>
+      )}
+      {countries?.length > 0 && (
+        <>
+          <p className="count" role="status">
+            {countries.length}{" "}
+            {countries.length === 1
+              ? "country or territory"
+              : "countries and territories"}
+          </p>
+          <ul className="grid">
+            {countries.map((country) => (
+              <li key={country.cca2}>
+                <CountryCard country={country} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   );
 };
 

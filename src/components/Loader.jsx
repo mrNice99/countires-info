@@ -1,14 +1,7 @@
-import "../styles/loader.scss";
-
-const Loader = () => {
-  return (
-    <div className="lds-ellipsis">
-      <div></div>
-      <div></div>
-      <div></div>
-      <div></div>
-    </div>
-  );
-};
+const Loader = () => (
+  <p className="message wrap" role="status">
+    Loading countries…
+  </p>
+);
 
 export default Loader;

@@ -1,0 +1,103 @@
+/* Coloured like a political map: the page is the sea, each region has a tint. */
+:root {
+  color-scheme: light;
+  --sea: #d9eaf3;
+  --paper: #ffffff;
+  --ink: #0f3a52;
+  --ink-soft: #3d6073;
+  --line: #a9c8d8;
+  --africa: #f9dc8c;
+  --americas: #bfe0a8;
+  --asia: #f8c3b4;
+  --europe: #d6c8ee;
+  --oceania: #9fdcd2;
+  --antarctic: #f1f6f9;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sea: #0c2636;
+  --paper: #15374b;
+  --ink: #eaf4f9;
+  --ink-soft: #b3cbd8;
+  --line: #37596c;
+  --africa: #66501a;
+  --americas: #35592c;
+  --asia: #733f35;
+  --europe: #4d4274;
+  --oceania: #1d5f59;
+  --antarctic: #3a5566;
+}
+
+[data-region="Africa"] { --tint: var(--africa); }
+[data-region="Americas"] { --tint: var(--americas); }
+[data-region="Asia"] { --tint: var(--asia); }
+[data-region="Europe"] { --tint: var(--europe); }
+[data-region="Oceania"] { --tint: var(--oceania); }
+[data-region="Antarctic"] { --tint: var(--antarctic); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: var(--sea);
+  color: var(--ink);
+  font: 400 1rem/1.5 "Schibsted Grotesk Variable", system-ui, sans-serif;
+}
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.flag { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.wrap { width: min(1240px, 100% - 2rem); margin-inline: auto; }
+
+.site-header { display: flex; align-items: center; justify-content: space-between; padding-block: 1.25rem; }
+.brand { font-size: 1.2rem; font-weight: 750; letter-spacing: -0.02em; text-decoration: none; }
+.theme-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--paper); }
+
+/* Home */
+.finder { padding-block: clamp(1rem, 5vw, 3.5rem) 1.5rem; }
+.finder h1 { font-size: clamp(2.3rem, 7vw, 4.75rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
+.search { display: flex; align-items: center; gap: 0.75rem; max-width: 36rem; margin-top: 1.5rem; padding-inline: 1.1rem; border-radius: 12px; background: var(--paper); }
+.search:focus-within { outline: 3px solid var(--ink); }
+.search svg { flex: none; }
+.search input { flex: 1; min-width: 0; height: 56px; border: 0; outline: 0; background: none; font-size: 1.1rem; }
+.search input::placeholder { color: var(--ink-soft); opacity: 1; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
+.regions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.regions button { min-height: 44px; padding: 0 1rem; border: 2px solid transparent; border-radius: 99px; background: var(--tint, var(--paper)); font-weight: 600; white-space: nowrap; }
+.regions button[aria-pressed="true"] { border-color: var(--ink); }
+.sort { display: flex; align-items: center; gap: 0.5rem; color: var(--ink-soft); }
+.sort select { height: 44px; padding-inline: 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.count { margin-bottom: 0.75rem; color: var(--ink-soft); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 1rem; padding-bottom: 4rem; list-style: none; }
+.card { display: block; height: 100%; padding: 0.75rem 0.75rem 1rem; border-radius: 12px; background: var(--tint); text-decoration: none; }
+.card:hover h2 { text-decoration: underline; text-underline-offset: 0.2em; }
+.card h2 { margin-top: 0.8rem; font-size: 1.15rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.card p { margin-top: 0.3rem; font-size: 0.9rem; line-height: 1.4; }
+
+/* Country */
+.back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.1rem 0 0.8rem; border: 0; border-radius: 99px; background: var(--paper); font-weight: 600; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin-block: 1.25rem 2.5rem; padding: clamp(1rem, 4vw, 3rem); border-radius: 20px; background: var(--tint); }
+.sheet h1 { font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; overflow-wrap: break-word; }
+.native { margin-top: 0.6rem; font-size: 1.2rem; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin-top: 2rem; }
+.facts dt { font-size: 0.9rem; }
+.facts dd { font-size: 1.1rem; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; }
+.neighbours { padding-bottom: 4rem; }
+.neighbours h2 { font-size: 1.5rem; letter-spacing: -0.025em; }
+.neighbours ul { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; list-style: none; }
+.neighbours a { display: flex; align-items: center; gap: 0.7rem; min-height: 48px; padding: 0.5rem 1rem 0.5rem 0.6rem; border-radius: 10px; background: var(--tint); font-weight: 600; text-decoration: none; }
+.neighbours a:hover { text-decoration: underline; }
+.neighbours .flag { width: 40px; }
+
+.message { padding-block: 4rem; }
+.message h1, .message h2 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.03em; }
+.message p { margin-block: 0.6rem 1.25rem; }
+.message a, .message button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border: 0; border-radius: 99px; background: var(--ink); color: var(--sea); font-weight: 600; text-decoration: none; }
+
+@media (max-width: 700px) {
+  .regions { flex-wrap: nowrap; width: calc(100% + 2rem); margin-inline: -1rem; padding: 4px 1rem; overflow-x: auto; scrollbar-width: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+  .card { padding: 0.55rem 0.55rem 0.8rem; }
+  .card h2 { font-size: 1rem; }
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+}

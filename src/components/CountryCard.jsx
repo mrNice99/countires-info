@@ -1,31 +1,20 @@
 import { Link } from "react-router-dom";
-import { useContext } from "react";
-import { ThemeContext } from "../context/AppContext";
 
-import "../styles/countrycard.scss";
-
-const CountryCard = ({ country }) => {
-  const { theme } = useContext(ThemeContext);
-  return (
-    <Link to={`/country/${country.cca2}`} className={"card-container " + theme}>
-      <div className="flag-container">
-        <img src={country.flags.svg} alt={country.flags.alt} loading="lazy" />
-      </div>
-      <div className={"info-container " + theme}>
-        <p className="country-name">{country.name.common}</p>
-        <p>
-          Population: <span> {country.population?.toLocaleString("en-US") ?? "N/A"}</span>
-        </p>
-        <p>
-          Region: <span> {country.region}</span>
-        </p>
-        <p>
-          Capital:
-          <span> {country.capital?.[0] ?? "Not Available"}</span>
-        </p>
-      </div>
-    </Link>
-  );
-};
+const CountryCard = ({ country }) => (
+  <Link
+    to={`/country/${country.cca2}`}
+    className="card"
+    data-region={country.region}
+  >
+    <img className="flag" src={country.flags.svg} alt="" loading="lazy" />
+    <h2>{country.name.common}</h2>
+    {country.capital?.[0] && <p>{country.capital[0]}</p>}
+    <p>
+      {country.population
+        ? `${country.population.toLocaleString("en-US")} people`
+        : "No population data"}
+    </p>
+  </Link>
+);
 
 export default CountryCard;

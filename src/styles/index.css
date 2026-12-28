@@ -12,6 +12,11 @@
   --europe: #d6c8ee;
   --oceania: #9fdcd2;
   --antarctic: #f1f6f9;
+  --ocean: #7fc0e2;
+  --ocean-edge: #2f7fae;
+  --globe-grid: rgb(255 255 255 / 0.28);
+  --globe-border: rgb(15 58 82 / 0.5);
+  --globe-faded: #a5cde2;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -26,6 +31,11 @@
   --europe: #4d4274;
   --oceania: #1d5f59;
   --antarctic: #3a5566;
+  --ocean: #1d6a94;
+  --ocean-edge: #0f3f5e;
+  --globe-grid: rgb(255 255 255 / 0.12);
+  --globe-border: rgb(234 244 249 / 0.35);
+  --globe-faded: #25607f;
 }
 
 [data-region="Africa"] { --tint: var(--africa); }
@@ -54,20 +64,33 @@ button, select { cursor: pointer; }
 .theme-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--paper); }
 
 /* Home */
-.finder { padding-block: clamp(1rem, 5vw, 3.5rem) 1.5rem; }
+.finder { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem 3rem; align-items: center; padding-block: 0.5rem 2rem; }
 .finder h1 { font-size: clamp(2.3rem, 7vw, 4.75rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
 .search { display: flex; align-items: center; gap: 0.75rem; max-width: 36rem; margin-top: 1.5rem; padding-inline: 1.1rem; border-radius: 12px; background: var(--paper); }
 .search:focus-within { outline: 3px solid var(--ink); }
 .search svg { flex: none; }
 .search input { flex: 1; min-width: 0; height: 56px; border: 0; outline: 0; background: none; font-size: 1.1rem; }
 .search input::placeholder { color: var(--ink-soft); opacity: 1; }
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }
+.controls { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 1.25rem; }
 .regions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .regions button { min-height: 44px; padding: 0 1rem; border: 2px solid transparent; border-radius: 99px; background: var(--tint, var(--paper)); font-weight: 600; white-space: nowrap; }
 .regions button[aria-pressed="true"] { border-color: var(--ink); }
 .sort { display: flex; align-items: center; gap: 0.5rem; color: var(--ink-soft); }
 .sort select { height: 44px; padding-inline: 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
-.count { margin-bottom: 0.75rem; color: var(--ink-soft); }
+/* Reserves the space, so the page does not jump when the globe loads. */
+.globe-slot { width: min(100%, 78vh, 640px); min-height: calc(min(100vw - 2rem, 40vh) + 5rem); margin-inline: auto; }
+.globe { position: relative; }
+.globe canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.globe-zoom { position: absolute; top: 0; right: 0; display: grid; gap: 0.5rem; }
+.globe-zoom button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--paper); }
+.globe-zoom button:disabled { color: var(--line); cursor: default; }
+.globe-info { display: grid; place-items: center; min-height: 4.5rem; margin-top: 0.5rem; text-align: center; color: var(--ink-soft); }
+.globe-card { display: flex; align-items: center; gap: 0.9rem; max-width: 100%; padding: 0.6rem 1.1rem 0.6rem 0.7rem; border-radius: 12px; background: var(--tint); color: var(--ink); line-height: 1.3; text-align: left; text-decoration: none; }
+.globe-card .flag { flex: none; width: 60px; }
+.globe-card strong { display: block; font-size: 1.1rem; }
+.globe-open { flex: none; margin-left: 0.6rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+.count { color: var(--ink-soft); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 1rem; padding-bottom: 4rem; list-style: none; }
 .card { display: block; height: 100%; padding: 0.75rem 0.75rem 1rem; border-radius: 12px; background: var(--tint); text-decoration: none; }
 .card:hover h2 { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -94,6 +117,9 @@ button, select { cursor: pointer; }
 .message p { margin-block: 0.6rem 1.25rem; }
 .message a, .message button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border: 0; border-radius: 99px; background: var(--ink); color: var(--sea); font-weight: 600; text-decoration: none; }
 
+@media (max-width: 900px) {
+  .finder { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 700px) {
   .regions { flex-wrap: nowrap; width: calc(100% + 2rem); margin-inline: -1rem; padding: 4px 1rem; overflow-x: auto; scrollbar-width: none; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }

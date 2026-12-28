@@ -14,3 +14,4 @@ The site reads `public/data/countries.json`; it needs no external API.
 - Countries: [mledoze/countries](https://github.com/mledoze/countries) (ODbL)
 - Population: World Bank (2025), with Wikipedia and Worldometer for small territories
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT)
+- Globe outlines: [world-atlas](https://github.com/topojson/world-atlas), from Natural Earth, simplified into `public/data/globe.json`

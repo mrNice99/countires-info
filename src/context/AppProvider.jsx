@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ThemeContext } from "./AppContext";
 
 const getInitialTheme = () =>
@@ -10,7 +10,8 @@ const getInitialTheme = () =>
 const AppProvider = ({ children }) => {
   const [theme, setTheme] = useState(getInitialTheme);
 
-  useEffect(() => {
+  // Before other effects, because the globe reads its colours from the theme.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
